@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vodchop — clips that grow your show</title>
+    <meta
+      name="description"
+      content="Vodchop finds the best moments in your podcast or stream, cuts them vertical with word-perfect captions, and ranks them. You pick, you post."
+    />
+    <style>
+      :root {
+        --bg: #0e1013;
+        --panel: #16191e;
+        --panel2: #1d2127;
+        --line: #2a2f37;
+        --text: #eef1f5;
+        --muted: #9aa3af;
+        --accent: #ffd633;
+        --accent-ink: #1a1503;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font:
+          17px/1.6 -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        overflow-x: hidden;
+      }
+      .glow {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(130px);
+        z-index: 0;
+        pointer-events: none;
+      }
+      .glow-a {
+        width: 760px;
+        height: 760px;
+        background: rgba(255, 214, 51, 0.06);
+        top: -320px;
+        left: -180px;
+      }
+      .glow-b {
+        width: 620px;
+        height: 620px;
+        background: rgba(80, 120, 255, 0.05);
+        top: 30%;
+        right: -260px;
+      }
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      section {
+        padding: 88px 0;
+      }
+      .up {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .up.in {
+        opacity: 1;
+        transform: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .up {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+
+      /* header */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 28px 0 0;
+      }
+      .wordmark {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .wordmark span {
+        color: var(--accent);
+      }
+      .status-pill {
+        font-size: 13px;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 5px 14px;
+      }
+
+      /* hero */
+      .hero {
+        padding: 96px 0 72px;
+        text-align: center;
+      }
+      h1 {
+        font-size: clamp(38px, 6vw, 64px);
+        line-height: 1.08;
+        letter-spacing: -2px;
+        font-weight: 800;
+        max-width: 880px;
+        margin: 0 auto;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .sub {
+        color: var(--muted);
+        font-size: clamp(17px, 2.2vw, 21px);
+        max-width: 640px;
+        margin: 22px auto 0;
+      }
+      .sub strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .cta-row {
+        margin-top: 36px;
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .cta {
+        display: inline-block;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 800;
+        font-size: 17px;
+        padding: 16px 36px;
+        border-radius: 12px;
+        text-decoration: none;
+        transition:
+          transform 0.08s ease,
+          box-shadow 0.2s ease;
+      }
+      .cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 34px rgba(255, 214, 51, 0.18);
+      }
+      .cta-alt {
+        color: var(--muted);
+        font-size: 15px;
+        text-decoration: none;
+      }
+      .cta-alt:hover {
+        color: var(--text);
+      }
+      .hero-video {
+        margin: 64px auto 0;
+        max-width: 880px;
+      }
+      .hero-video video {
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        display: block;
+        background: #000;
+      }
+      .caption {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 12px;
+      }
+
+      /* problem */
+      .problem {
+        text-align: center;
+      }
+      h2 {
+        font-size: clamp(26px, 3.6vw, 38px);
+        letter-spacing: -1px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      h2 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      .problem p {
+        color: var(--muted);
+        max-width: 620px;
+        margin: 18px auto 0;
+      }
+
+      /* how */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-top: 44px;
+      }
+      .step {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 26px;
+      }
+      .step .n {
+        color: var(--accent);
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 2px;
+      }
+      .step h3 {
+        font-size: 19px;
+        margin: 10px 0 8px;
+      }
+      .step p {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      /* proof */
+      .proof-head {
+        text-align: center;
+        max-width: 660px;
+        margin: 0 auto 44px;
+      }
+      .clips {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+      }
+      .clipcard {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .clipcard video {
+        width: 100%;
+        aspect-ratio: 9/16;
+        display: block;
+        background: #000;
+      }
+      .clipcard .b {
+        padding: 14px 16px 18px;
+      }
+      .rank {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+      }
+      .clipcard h3 {
+        font-size: 16px;
+        margin-top: 6px;
+        line-height: 1.35;
+      }
+      .receipts {
+        display: flex;
+        gap: 34px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 56px;
+      }
+      .stat {
+        text-align: center;
+      }
+      .stat .v {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--text);
+      }
+      .stat .k {
+        font-size: 13.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* honesty + cta2 */
+      .note {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 30px 34px;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .note p {
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .note p + p {
+        margin-top: 12px;
+      }
+      .note strong {
+        color: var(--text);
+      }
+      .end {
+        text-align: center;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 40px;
+        padding: 32px 24px 44px;
+        text-align: center;
+        color: #5a6470;
+        font-size: 13.5px;
+      }
+      footer a {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <main>
+      <header>
+        <div class="wordmark">Vodchop<span>.</span></div>
+        <div class="status-pill">Early access · working proof of concept</div>
+      </header>
+
+      <section class="hero">
+        <h1 class="up">
+          Your hour of talking, cut into <em>the clips that grow your show.</em>
+        </h1>
+        <p class="sub up">
+          Vodchop finds the best moments in your podcast or stream, cuts them
+          vertical with <strong>word-perfect captions</strong>, and ranks them.
+          You pick, you post.
+        </p>
+        <div class="cta-row up">
+          <a
+            class="cta"
+            href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access&body=Hi%2C%20I%20make%20long-form%20talking%20content%20and%20want%20to%20try%20Vodchop.%0A%0AMy%20show%3A%20"
+            >Get early access</a
+          >
+          <!-- X link returns once @vodchop is live: dead links kill trust on
+               the most trust-sensitive spot on the page (consumer judgment) -->
+          <a
+            class="cta-alt"
+            href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
+            >one email, no forms →</a
+          >
+        </div>
+        <div class="hero-video up">
+          <video
+            controls
+            preload="none"
+            poster="assets/demo_poster.jpg"
+            src="assets/demo.mp4"
+          ></video>
+          <div class="caption">
+            90 seconds: a real 51-minute video in, five ranked clips out.
+          </div>
+        </div>
+      </section>
+
+      <section class="problem">
+        <h2 class="up">
+          One hour of recording.<br /><em>A full day of editing.</em>
+        </h2>
+        <p class="up">
+          Finding the moments, cropping to vertical, typing captions, syncing
+          every word. It is why most long episodes never become clips, while the
+          top-charting shows post them relentlessly.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="up" style="text-align: center">
+          Drop the video. Get the clips.
+        </h2>
+        <div class="steps">
+          <div class="step up">
+            <div class="n">01</div>
+            <h3>Tell it what you want</h3>
+            <p>
+              "The spiciest hot takes." "Stories with a payoff." Your prompt
+              steers which moments it hunts for.
+            </p>
+          </div>
+          <div class="step up">
+            <div class="n">02</div>
+            <h3>It finds the moments</h3>
+            <p>
+              Vodchop reads your whole transcript and picks moments that stand
+              on their own. Cuts land on full sentences, never mid-word.
+            </p>
+          </div>
+          <div class="step up">
+            <div class="n">03</div>
+            <h3>You pick, you post</h3>
+            <p>
+              Ranked vertical clips with captions burned in and audio leveled
+              for social. Change your prompt and re-rank in seconds.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="proof-head">
+          <h2 class="up">Real output. Untouched.</h2>
+          <p class="sub up" style="margin-top: 14px">
+            These came straight out of Vodchop from one 51-minute NASA press
+            conference. No manual editing.
+          </p>
+        </div>
+        <div class="clips">
+          <div class="clipcard up">
+            <video
+              controls
+              preload="none"
+              poster="assets/clip1_poster.jpg"
+              src="assets/clip1.mp4"
+            ></video>
+            <div class="b">
+              <div class="rank">#1 PICK</div>
+              <h3>What Does Launching Into Space Feel Like?</h3>
+            </div>
+          </div>
+          <div class="clipcard up">
+            <video
+              controls
+              preload="none"
+              poster="assets/clip2_poster.jpg"
+              src="assets/clip2.mp4"
+            ></video>
+            <div class="b">
+              <div class="rank">#2 PICK</div>
+              <h3>New Year's Eve in Orbit</h3>
+            </div>
+          </div>
+          <div class="clipcard up">
+            <video
+              controls
+              preload="none"
+              poster="assets/clip3_poster.jpg"
+              src="assets/clip3.mp4"
+            ></video>
+            <div class="b">
+              <div class="rank">#3 PICK</div>
+              <h3>What Astronauts Miss Most About Earth</h3>
+            </div>
+          </div>
+        </div>
+        <div class="receipts">
+          <div class="stat up">
+            <div class="v">14</div>
+            <div class="k">real episodes tested</div>
+          </div>
+          <div class="stat up">
+            <div class="v">70</div>
+            <div class="k">clips produced &amp; reviewed</div>
+          </div>
+          <div class="stat up">
+            <div class="v">12 min</div>
+            <div class="k">to process a 2.7-hour stream</div>
+          </div>
+          <div class="stat up">
+            <div class="v">~$0.001</div>
+            <div class="k">of AI per selection pass</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="note up">
+          <p>
+            <strong>Honest status:</strong> Vodchop is a working proof of
+            concept. The clips above are real and so are the numbers, measured
+            on our own test corpus of podcasts, streams, and lectures.
+          </p>
+          <p>
+            We are looking for a handful of podcasters and streamers to run
+            their own episodes through it and tell us the truth. You get your
+            clips either way, no strings.
+          </p>
+        </div>
+      </section>
+
+      <section class="end">
+        <h2 class="up">Want your episodes in, clips out?</h2>
+        <div class="cta-row up" style="margin-top: 28px">
+          <a
+            class="cta"
+            href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access&body=Hi%2C%20I%20make%20long-form%20talking%20content%20and%20want%20to%20try%20Vodchop.%0A%0AMy%20show%3A%20"
+            >Get early access</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer>
+      Demo footage: NASA (public domain) · Demo music: Jason Shaw /
+      <a href="https://audionautix.com">audionautix.com</a> (CC BY 3.0) · © 2026
+      Vodchop
+    </footer>
+    <script>
+      // Scroll-in reveal; honors prefers-reduced-motion via the CSS fallback.
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach(
+            (e) => e.isIntersecting && e.target.classList.add("in"),
+          ),
+        { threshold: 0.12 },
+      );
+      document.querySelectorAll(".up").forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
