@@ -8,6 +8,21 @@
       name="description"
       content="Vodchop finds the best moments in your podcast or stream, cuts them vertical with word-perfect captions, and ranks them. You pick, you post."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vodchop.github.io/" />
+    <meta property="og:title" content="Vodchop — clips that grow your show" />
+    <meta
+      property="og:description"
+      content="Vodchop finds the best moments in your podcast or stream, cuts them vertical with word-perfect captions, and ranks them. You pick, you post."
+    />
+    <meta property="og:image" content="https://vodchop.github.io/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vodchop — clips that grow your show" />
+    <meta
+      name="twitter:description"
+      content="Vodchop finds the best moments in your podcast or stream, cuts them vertical with word-perfect captions, and ranks them. You pick, you post."
+    />
+    <meta name="twitter:image" content="https://vodchop.github.io/og.png" />
     <style>
       :root {
         --bg: #0e1013;
@@ -109,6 +124,18 @@
         border: 1px solid var(--line);
         border-radius: 999px;
         padding: 5px 14px;
+        white-space: nowrap;
+      }
+      .status-pill .status-short {
+        display: none;
+      }
+      @media (max-width: 480px) {
+        .status-pill .status-full {
+          display: none;
+        }
+        .status-pill .status-short {
+          display: inline;
+        }
       }
 
       /* hero */
@@ -169,6 +196,16 @@
         text-decoration: none;
       }
       .cta-alt:hover {
+        color: var(--text);
+      }
+      .cta-email {
+        margin-top: 14px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .cta-email:hover {
         color: var(--text);
       }
       .hero-video {
@@ -322,7 +359,7 @@
         margin-top: 40px;
         padding: 32px 24px 44px;
         text-align: center;
-        color: #5a6470;
+        color: #808a97;
         font-size: 13.5px;
       }
       footer a {
@@ -331,12 +368,25 @@
     </style>
   </head>
   <body>
+    <noscript>
+      <style>
+        .up {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
     <div class="glow glow-a"></div>
     <div class="glow glow-b"></div>
     <main>
       <header>
         <div class="wordmark">Vodchop<span>.</span></div>
-        <div class="status-pill">Early access · working proof of concept</div>
+        <div class="status-pill">
+          <span class="status-full"
+            >Early access · working proof of concept</span
+          >
+          <span class="status-short">Early access</span>
+        </div>
       </header>
 
       <section class="hero">
@@ -362,12 +412,19 @@
             >one email, no forms →</a
           >
         </div>
+        <a
+          class="cta-email up"
+          href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
+          style="display: block"
+          >sarthak.bhardwaj21b@iiitg.ac.in</a
+        >
         <div class="hero-video up">
           <video
             controls
             preload="none"
             poster="assets/demo_poster.jpg"
             src="assets/demo.mp4"
+            aria-label="90 seconds: a real 51-minute video in, five ranked clips out."
           ></video>
           <div class="caption">
             90 seconds: a real 51-minute video in, five ranked clips out.
@@ -433,6 +490,7 @@
               preload="none"
               poster="assets/clip1_poster.jpg"
               src="assets/clip1.mp4"
+              aria-label="What Does Launching Into Space Feel Like?"
             ></video>
             <div class="b">
               <div class="rank">#1 PICK</div>
@@ -445,6 +503,7 @@
               preload="none"
               poster="assets/clip2_poster.jpg"
               src="assets/clip2.mp4"
+              aria-label="New Year's Eve in Orbit"
             ></video>
             <div class="b">
               <div class="rank">#2 PICK</div>
@@ -457,6 +516,7 @@
               preload="none"
               poster="assets/clip3_poster.jpg"
               src="assets/clip3.mp4"
+              aria-label="What Astronauts Miss Most About Earth"
             ></video>
             <div class="b">
               <div class="rank">#3 PICK</div>
@@ -508,6 +568,12 @@
             >Get early access</a
           >
         </div>
+        <a
+          class="cta-email up"
+          href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
+          style="display: block"
+          >sarthak.bhardwaj21b@iiitg.ac.in</a
+        >
       </section>
     </main>
     <footer>
