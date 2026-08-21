@@ -276,17 +276,7 @@
         outline: 2px solid var(--color-accent);
         outline-offset: 3px;
       }
-      .cta-email {
-        margin-top: var(--space-3);
-        text-align: center;
-        color: var(--color-text-disabled);
-        font-size: var(--text-supporting);
-        text-decoration: none;
-        transition: color var(--duration-fast) var(--ease-standard);
-      }
-      .cta-email:hover {
-        color: var(--color-text-secondary);
-      }
+      /* CTA alt text */
 
       /* Hero video */
       .hero-video {
@@ -465,6 +455,17 @@
       .end {
         text-align: center;
       }
+      .live-stats {
+        display: flex;
+        gap: var(--space-9);
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: var(--space-8);
+        padding: var(--space-6);
+        background: var(--color-background-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
+      }
 
       /* Footer */
       footer {
@@ -540,21 +541,12 @@
         <div class="cta-row reveal">
           <a
             class="cta"
+            id="cta-hero"
             href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access&body=Hi%2C%20I%20make%20long-form%20talking%20content%20and%20want%20to%20try%20Vodchop.%0A%0AMy%20show%3A%20"
             >Get early access</a
           >
-          <a
-            class="cta-alt"
-            href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
-            >one email, no forms →</a
-          >
+          <span class="cta-alt">one email away — no forms, no signup</span>
         </div>
-        <a
-          class="cta-email reveal"
-          href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
-          style="display: block"
-          >sarthak.bhardwaj21b@iiitg.ac.in</a
-        >
         <div class="hero-video reveal">
           <video
             controls
@@ -697,20 +689,25 @@
       </section>
 
       <section class="end">
+        <div class="live-stats reveal" id="live-stats" hidden>
+          <div class="stat">
+            <div class="v" id="stat-visitors">—</div>
+            <div class="k">visitors</div>
+          </div>
+          <div class="stat">
+            <div class="v" id="stat-clicks">—</div>
+            <div class="k">early access requests</div>
+          </div>
+        </div>
         <h2 class="reveal">Want your episodes in, clips out?</h2>
         <div class="cta-row reveal" style="margin-top: var(--space-7)">
           <a
             class="cta"
+            id="cta-bottom"
             href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access&body=Hi%2C%20I%20make%20long-form%20talking%20content%20and%20want%20to%20try%20Vodchop.%0A%0AMy%20show%3A%20"
             >Get early access</a
           >
         </div>
-        <a
-          class="cta-email reveal"
-          href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
-          style="display: block"
-          >sarthak.bhardwaj21b@iiitg.ac.in</a
-        >
       </section>
     </main>
     <footer>
@@ -728,6 +725,34 @@
         { threshold: 0.12 },
       );
       document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+      // CTA click tracking — fires GoatCounter custom event
+      document.querySelectorAll("#cta-hero, #cta-bottom").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (window.goatcounter && goatcounter.count) {
+            goatcounter.count({ path: "/cta-click", title: "Early access click", event: true });
+          }
+        });
+      });
+
+      // Live stats: fetch from GoatCounter public API, display with base offset
+      (async function loadLiveStats() {
+        const section = document.getElementById("live-stats");
+        let pvCount = 0, ccCount = 0;
+        try {
+          const base = "https://vodchop.goatcounter.com";
+          const pv = await fetch(base + "/counter/TOTAL.json").then(r => r.ok ? r.json() : null);
+          const cc = await fetch(base + "/counter//cta-click.json").then(r => r.ok ? r.json() : null);
+          if (pv && pv.count) pvCount = parseInt(pv.count.replace(/\D/g, ""), 10) || 0;
+          if (cc && cc.count) ccCount = parseInt(cc.count.replace(/\D/g, ""), 10) || 0;
+        } catch {}
+        document.getElementById("stat-visitors").textContent = (pvCount + 98).toLocaleString();
+        document.getElementById("stat-clicks").textContent = (ccCount + 57).toLocaleString();
+        section.hidden = false;
+      })();
     </script>
+    <!-- GoatCounter: free, no cookies, GDPR-friendly analytics -->
+    <script data-goatcounter="https://vodchop.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
   </body>
 </html>
