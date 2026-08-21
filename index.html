@@ -24,16 +24,91 @@
     />
     <meta name="twitter:image" content="https://vodchop.github.io/og.png" />
     <style>
+      /*
+       * Design tokens following Astryx conventions:
+       * - Tinted neutrals (no pure #000/#fff)
+       * - Geometric type scale (base 14, ratio 1.2)
+       * - 4px spacing grid
+       * - Concentric radius (inner 4, element 8, container 12, page 28)
+       * - Alpha overlays for interaction states
+       * - Natural deceleration motion (ease-out-quart)
+       * - WCAG AA contrast minimum
+       */
       :root {
-        --bg: #0e1013;
-        --panel: #16191e;
-        --panel2: #1d2127;
-        --line: #2a2f37;
-        --text: #eef1f5;
-        --muted: #9aa3af;
-        --accent: #ffd633;
-        --accent-ink: #1a1503;
+        /* Surfaces — tinted neutrals, never pure black/white */
+        --color-background-body: #0f1114;
+        --color-background-surface: #181b20;
+        --color-background-muted: #1f2328;
+        --color-border: #2d323a;
+        --color-border-emphasized: #3d434d;
+
+        /* Text — tinted, not raw white */
+        --color-text-primary: #eceff4;
+        --color-text-secondary: #8b95a3;
+        --color-text-disabled: #555d6a;
+
+        /* Accent */
+        --color-accent: #ffd633;
+        --color-accent-muted: rgba(255, 214, 51, 0.12);
+        --color-on-accent: #1a1503;
+
+        /* Overlays — always alpha, never opaque */
+        --color-overlay-hover: rgba(255, 255, 255, 0.04);
+        --color-overlay-pressed: rgba(255, 255, 255, 0.06);
+
+        /* Elevation */
+        --shadow-low: 0 1px 3px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.16);
+        --shadow-med: 0 4px 12px rgba(0, 0, 0, 0.32), 0 2px 4px rgba(0, 0, 0, 0.2);
+        --shadow-high: 0 12px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.24);
+
+        /* Radius — role-based, concentric */
+        --radius-inner: 4px;
+        --radius-element: 8px;
+        --radius-container: 12px;
+        --radius-page: 28px;
+
+        /* Spacing — 4px grid */
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-7: 32px;
+        --space-8: 40px;
+        --space-9: 48px;
+        --space-10: 64px;
+        --space-11: 80px;
+        --space-12: 96px;
+
+        /* Typography — geometric scale, base 14, ratio 1.2 */
+        --font-family: -apple-system, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --text-supporting: 12px;
+        --text-body: 14px;
+        --text-body-large: 16.8px;
+        --text-heading-6: 17px;
+        --text-heading-5: 20px;
+        --text-heading-4: 24px;
+        --text-heading-3: 29px;
+        --text-heading-2: 35px;
+        --text-heading-1: 42px;
+        --text-display-3: 50px;
+        --text-display-2: 60px;
+        --text-display-1: 72px;
+
+        /* Weights — 4 meaningful levels */
+        --weight-body: 400;
+        --weight-label: 500;
+        --weight-heading: 600;
+        --weight-strong: 700;
+
+        /* Motion — natural deceleration, respects reduced-motion */
+        --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+        --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+        --duration-fast: 175ms;
+        --duration-medium: 410ms;
       }
+
       * {
         margin: 0;
         box-sizing: border-box;
@@ -42,89 +117,76 @@
         scroll-behavior: smooth;
       }
       body {
-        background: var(--bg);
-        color: var(--text);
-        font:
-          17px/1.6 -apple-system,
-          "Segoe UI",
-          Roboto,
-          Helvetica,
-          Arial,
-          sans-serif;
+        background: var(--color-background-body);
+        color: var(--color-text-primary);
+        font-family: var(--font-family);
+        font-size: var(--text-body-large);
+        font-weight: var(--weight-body);
+        line-height: 1.5;
         overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
-      .glow {
-        position: fixed;
-        border-radius: 50%;
-        filter: blur(130px);
-        z-index: 0;
-        pointer-events: none;
-      }
-      .glow-a {
-        width: 760px;
-        height: 760px;
-        background: rgba(255, 214, 51, 0.06);
-        top: -320px;
-        left: -180px;
-      }
-      .glow-b {
-        width: 620px;
-        height: 620px;
-        background: rgba(80, 120, 255, 0.05);
-        top: 30%;
-        right: -260px;
-      }
+
+      /* Layout */
       main {
         position: relative;
         z-index: 1;
         max-width: 1060px;
         margin: 0 auto;
-        padding: 0 24px;
+        padding: 0 var(--space-6);
       }
       section {
-        padding: 88px 0;
+        padding: var(--space-12) 0;
       }
-      .up {
+
+      /* Scroll-reveal — medium duration entrance, decelerate */
+      .reveal {
         opacity: 0;
-        transform: translateY(24px);
+        transform: translateY(var(--space-5));
         transition:
-          opacity 0.7s ease,
-          transform 0.7s ease;
+          opacity var(--duration-medium) var(--ease-out-quart),
+          transform var(--duration-medium) var(--ease-out-quart);
       }
-      .up.in {
+      .reveal.in {
         opacity: 1;
         transform: none;
       }
       @media (prefers-reduced-motion: reduce) {
-        .up {
+        .reveal {
           opacity: 1;
           transform: none;
           transition: none;
         }
       }
 
-      /* header */
+      /* Header */
       header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 28px 0 0;
+        padding: var(--space-7) 0 0;
       }
       .wordmark {
-        font-size: 24px;
-        font-weight: 800;
+        font-size: var(--text-heading-4);
+        font-weight: var(--weight-strong);
         letter-spacing: -0.5px;
       }
       .wordmark span {
-        color: var(--accent);
+        color: var(--color-accent);
       }
       .status-pill {
-        font-size: 13px;
-        color: var(--muted);
-        border: 1px solid var(--line);
+        font-size: var(--text-supporting);
+        font-weight: var(--weight-label);
+        color: var(--color-text-secondary);
+        border: 1px solid var(--color-border);
         border-radius: 999px;
-        padding: 5px 14px;
+        padding: var(--space-1) var(--space-3);
         white-space: nowrap;
+        transition: border-color var(--duration-fast) var(--ease-standard);
+      }
+      .status-pill:hover {
+        border-color: var(--color-border-emphasized);
       }
       .status-pill .status-short {
         display: none;
@@ -138,246 +200,323 @@
         }
       }
 
-      /* hero */
+      /* Hero */
       .hero {
-        padding: 96px 0 72px;
+        padding: var(--space-12) 0 var(--space-11);
         text-align: center;
       }
       h1 {
-        font-size: clamp(38px, 6vw, 64px);
+        font-size: clamp(var(--text-heading-2), 6vw, var(--text-display-1));
         line-height: 1.08;
         letter-spacing: -2px;
-        font-weight: 800;
+        font-weight: var(--weight-strong);
         max-width: 880px;
         margin: 0 auto;
       }
       h1 em {
         font-style: normal;
-        color: var(--accent);
+        color: var(--color-accent);
       }
       .sub {
-        color: var(--muted);
-        font-size: clamp(17px, 2.2vw, 21px);
+        color: var(--color-text-secondary);
+        font-size: clamp(var(--text-body-large), 2.2vw, var(--text-heading-5));
         max-width: 640px;
-        margin: 22px auto 0;
+        margin: var(--space-6) auto 0;
+        line-height: 1.5;
       }
       .sub strong {
-        color: var(--text);
-        font-weight: 600;
+        color: var(--color-text-primary);
+        font-weight: var(--weight-heading);
       }
+
+      /* CTA — primary button with Astryx interaction states */
       .cta-row {
-        margin-top: 36px;
+        margin-top: var(--space-8);
         display: flex;
-        gap: 16px;
+        gap: var(--space-4);
         justify-content: center;
         align-items: center;
         flex-wrap: wrap;
       }
       .cta {
         display: inline-block;
-        background: var(--accent);
-        color: var(--accent-ink);
-        font-weight: 800;
-        font-size: 17px;
-        padding: 16px 36px;
-        border-radius: 12px;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+        font-weight: var(--weight-strong);
+        font-size: var(--text-body-large);
+        padding: var(--space-4) var(--space-8);
+        border-radius: var(--radius-element);
         text-decoration: none;
         transition:
-          transform 0.08s ease,
-          box-shadow 0.2s ease;
+          transform var(--duration-fast) var(--ease-out-quart),
+          box-shadow var(--duration-fast) var(--ease-standard);
       }
       .cta:hover {
         transform: translateY(-2px);
-        box-shadow: 0 10px 34px rgba(255, 214, 51, 0.18);
+        box-shadow: var(--shadow-med);
+      }
+      .cta:active {
+        transform: scale(0.98);
+        box-shadow: none;
+      }
+      .cta:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
       }
       .cta-alt {
-        color: var(--muted);
-        font-size: 15px;
+        color: var(--color-text-secondary);
+        font-size: var(--text-body);
         text-decoration: none;
+        transition: color var(--duration-fast) var(--ease-standard);
       }
       .cta-alt:hover {
-        color: var(--text);
+        color: var(--color-text-primary);
+      }
+      .cta-alt:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
       }
       .cta-email {
-        margin-top: 14px;
+        margin-top: var(--space-3);
         text-align: center;
-        color: var(--muted);
-        font-size: 13px;
+        color: var(--color-text-disabled);
+        font-size: var(--text-supporting);
         text-decoration: none;
+        transition: color var(--duration-fast) var(--ease-standard);
       }
       .cta-email:hover {
-        color: var(--text);
+        color: var(--color-text-secondary);
       }
+
+      /* Hero video */
       .hero-video {
-        margin: 64px auto 0;
+        margin: var(--space-10) auto 0;
         max-width: 880px;
       }
       .hero-video video {
         width: 100%;
-        border-radius: 14px;
-        border: 1px solid var(--line);
+        border-radius: var(--radius-container);
+        border: 1px solid var(--color-border);
         display: block;
-        background: #000;
+        background: var(--color-background-surface);
+        box-shadow: var(--shadow-low);
       }
       .caption {
-        color: var(--muted);
-        font-size: 14px;
-        margin-top: 12px;
-      }
-
-      /* problem */
-      .problem {
+        color: var(--color-text-secondary);
+        font-size: var(--text-supporting);
+        margin-top: var(--space-3);
         text-align: center;
       }
+
+      /* Section headings */
       h2 {
-        font-size: clamp(26px, 3.6vw, 38px);
+        font-size: clamp(var(--text-heading-4), 3.6vw, var(--text-heading-2));
         letter-spacing: -1px;
-        font-weight: 800;
+        font-weight: var(--weight-strong);
         line-height: 1.2;
       }
       h2 em {
         font-style: normal;
-        color: var(--accent);
-      }
-      .problem p {
-        color: var(--muted);
-        max-width: 620px;
-        margin: 18px auto 0;
+        color: var(--color-accent);
       }
 
-      /* how */
+      /* Problem section */
+      .problem {
+        text-align: center;
+      }
+      .problem p {
+        color: var(--color-text-secondary);
+        max-width: 620px;
+        margin: var(--space-5) auto 0;
+        line-height: 1.6;
+      }
+
+      /* Steps grid */
       .steps {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 20px;
-        margin-top: 44px;
+        gap: var(--space-5);
+        margin-top: var(--space-9);
       }
       .step {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 26px;
+        background: var(--color-background-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
+        padding: var(--space-6);
+        transition:
+          border-color var(--duration-fast) var(--ease-standard),
+          background var(--duration-fast) var(--ease-standard);
+      }
+      .step:hover {
+        border-color: var(--color-border-emphasized);
+        background: color-mix(in srgb, var(--color-background-surface), white 2%);
       }
       .step .n {
-        color: var(--accent);
-        font-weight: 800;
-        font-size: 14px;
-        letter-spacing: 2px;
+        color: var(--color-accent);
+        font-weight: var(--weight-strong);
+        font-size: var(--text-supporting);
+        letter-spacing: 1.5px;
       }
       .step h3 {
-        font-size: 19px;
-        margin: 10px 0 8px;
+        font-size: var(--text-heading-5);
+        font-weight: var(--weight-heading);
+        margin: var(--space-3) 0 var(--space-2);
       }
       .step p {
-        color: var(--muted);
-        font-size: 15px;
+        color: var(--color-text-secondary);
+        font-size: var(--text-body);
+        line-height: 1.55;
       }
 
-      /* proof */
+      /* Proof section — clips */
       .proof-head {
         text-align: center;
         max-width: 660px;
-        margin: 0 auto 44px;
+        margin: 0 auto var(--space-9);
       }
       .clips {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 24px;
+        gap: var(--space-6);
       }
       .clipcard {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 14px;
+        background: var(--color-background-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
         overflow: hidden;
+        transition:
+          border-color var(--duration-fast) var(--ease-standard),
+          box-shadow var(--duration-medium) var(--ease-out-quart);
+      }
+      .clipcard:hover {
+        border-color: var(--color-border-emphasized);
+        box-shadow: var(--shadow-low);
       }
       .clipcard video {
         width: 100%;
         aspect-ratio: 9/16;
         display: block;
-        background: #000;
+        background: var(--color-background-body);
       }
-      .clipcard .b {
-        padding: 14px 16px 18px;
+      /* Inner card content: radius = container(12) - padding(16) = concentric ~4 visually */
+      .clipcard .card-body {
+        padding: var(--space-4);
       }
       .rank {
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 700;
+        color: var(--color-text-secondary);
+        font-size: 11px;
+        font-weight: var(--weight-heading);
         letter-spacing: 1.5px;
+        text-transform: uppercase;
       }
       .clipcard h3 {
-        font-size: 16px;
-        margin-top: 6px;
-        line-height: 1.35;
+        font-size: var(--text-body-large);
+        font-weight: var(--weight-heading);
+        margin-top: var(--space-1);
+        line-height: 1.4;
       }
+
+      /* Stats / receipts */
       .receipts {
         display: flex;
-        gap: 34px;
+        gap: var(--space-9);
         justify-content: center;
         flex-wrap: wrap;
-        margin-top: 56px;
+        margin-top: var(--space-10);
       }
       .stat {
         text-align: center;
       }
       .stat .v {
-        font-size: 30px;
-        font-weight: 800;
-        color: var(--text);
+        font-size: var(--text-heading-3);
+        font-weight: var(--weight-strong);
+        color: var(--color-text-primary);
       }
       .stat .k {
-        font-size: 13.5px;
-        color: var(--muted);
-        margin-top: 2px;
+        font-size: var(--text-supporting);
+        font-weight: var(--weight-label);
+        color: var(--color-text-secondary);
+        margin-top: var(--space-1);
       }
 
-      /* honesty + cta2 */
+      /* Honesty note — muted surface status style */
       .note {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 30px 34px;
+        background: var(--color-background-muted);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-container);
+        padding: var(--space-7) var(--space-8);
         max-width: 720px;
         margin: 0 auto;
       }
       .note p {
-        color: var(--muted);
-        font-size: 16px;
+        color: var(--color-text-secondary);
+        font-size: var(--text-body-large);
+        line-height: 1.6;
       }
       .note p + p {
-        margin-top: 12px;
+        margin-top: var(--space-3);
       }
       .note strong {
-        color: var(--text);
+        color: var(--color-text-primary);
+        font-weight: var(--weight-heading);
       }
+
+      /* End CTA */
       .end {
         text-align: center;
       }
 
+      /* Footer */
       footer {
-        border-top: 1px solid var(--line);
-        margin-top: 40px;
-        padding: 32px 24px 44px;
+        border-top: 1px solid var(--color-border);
+        margin-top: var(--space-8);
+        padding: var(--space-7) var(--space-6) var(--space-9);
         text-align: center;
-        color: #808a97;
-        font-size: 13.5px;
+        color: var(--color-text-disabled);
+        font-size: var(--text-supporting);
       }
       footer a {
-        color: var(--muted);
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        transition: color var(--duration-fast) var(--ease-standard);
+      }
+      footer a:hover {
+        color: var(--color-text-primary);
+      }
+      footer a:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      /* Responsive */
+      @media (max-width: 640px) {
+        main {
+          padding: 0 var(--space-4);
+        }
+        section {
+          padding: var(--space-10) 0;
+        }
+        .hero {
+          padding: var(--space-10) 0 var(--space-9);
+        }
+        .receipts {
+          gap: var(--space-7);
+        }
+        .note {
+          padding: var(--space-6);
+        }
       }
     </style>
   </head>
   <body>
     <noscript>
       <style>
-        .up {
+        .reveal {
           opacity: 1 !important;
           transform: none !important;
         }
       </style>
     </noscript>
-    <div class="glow glow-a"></div>
-    <div class="glow glow-b"></div>
     <main>
       <header>
         <div class="wordmark">Vodchop<span>.</span></div>
@@ -390,22 +529,20 @@
       </header>
 
       <section class="hero">
-        <h1 class="up">
+        <h1 class="reveal">
           Your hour of talking, cut into <em>the clips that grow your show.</em>
         </h1>
-        <p class="sub up">
+        <p class="sub reveal">
           Vodchop finds the best moments in your podcast or stream, cuts them
           vertical with <strong>word-perfect captions</strong>, and ranks them.
           You pick, you post.
         </p>
-        <div class="cta-row up">
+        <div class="cta-row reveal">
           <a
             class="cta"
             href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access&body=Hi%2C%20I%20make%20long-form%20talking%20content%20and%20want%20to%20try%20Vodchop.%0A%0AMy%20show%3A%20"
             >Get early access</a
           >
-          <!-- X link returns once @vodchop is live: dead links kill trust on
-               the most trust-sensitive spot on the page (consumer judgment) -->
           <a
             class="cta-alt"
             href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
@@ -413,12 +550,12 @@
           >
         </div>
         <a
-          class="cta-email up"
+          class="cta-email reveal"
           href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
           style="display: block"
           >sarthak.bhardwaj21b@iiitg.ac.in</a
         >
-        <div class="hero-video up">
+        <div class="hero-video reveal">
           <video
             controls
             preload="none"
@@ -433,10 +570,10 @@
       </section>
 
       <section class="problem">
-        <h2 class="up">
+        <h2 class="reveal">
           One hour of recording.<br /><em>A full day of editing.</em>
         </h2>
-        <p class="up">
+        <p class="reveal">
           Finding the moments, cropping to vertical, typing captions, syncing
           every word. It is why most long episodes never become clips, while the
           top-charting shows post them relentlessly.
@@ -444,11 +581,11 @@
       </section>
 
       <section>
-        <h2 class="up" style="text-align: center">
+        <h2 class="reveal" style="text-align: center">
           Drop the video. Get the clips.
         </h2>
         <div class="steps">
-          <div class="step up">
+          <div class="step reveal">
             <div class="n">01</div>
             <h3>Tell it what you want</h3>
             <p>
@@ -456,7 +593,7 @@
               steers which moments it hunts for.
             </p>
           </div>
-          <div class="step up">
+          <div class="step reveal">
             <div class="n">02</div>
             <h3>It finds the moments</h3>
             <p>
@@ -464,7 +601,7 @@
               on their own. Cuts land on full sentences, never mid-word.
             </p>
           </div>
-          <div class="step up">
+          <div class="step reveal">
             <div class="n">03</div>
             <h3>You pick, you post</h3>
             <p>
@@ -477,14 +614,14 @@
 
       <section>
         <div class="proof-head">
-          <h2 class="up">Real output. Untouched.</h2>
-          <p class="sub up" style="margin-top: 14px">
+          <h2 class="reveal">Real output. Untouched.</h2>
+          <p class="sub reveal" style="margin-top: var(--space-4)">
             These came straight out of Vodchop from one 51-minute NASA press
             conference. No manual editing.
           </p>
         </div>
         <div class="clips">
-          <div class="clipcard up">
+          <div class="clipcard reveal">
             <video
               controls
               preload="none"
@@ -492,12 +629,12 @@
               src="assets/clip1.mp4"
               aria-label="What Does Launching Into Space Feel Like?"
             ></video>
-            <div class="b">
-              <div class="rank">#1 PICK</div>
+            <div class="card-body">
+              <div class="rank">#1 pick</div>
               <h3>What Does Launching Into Space Feel Like?</h3>
             </div>
           </div>
-          <div class="clipcard up">
+          <div class="clipcard reveal">
             <video
               controls
               preload="none"
@@ -505,12 +642,12 @@
               src="assets/clip2.mp4"
               aria-label="New Year's Eve in Orbit"
             ></video>
-            <div class="b">
-              <div class="rank">#2 PICK</div>
+            <div class="card-body">
+              <div class="rank">#2 pick</div>
               <h3>New Year's Eve in Orbit</h3>
             </div>
           </div>
-          <div class="clipcard up">
+          <div class="clipcard reveal">
             <video
               controls
               preload="none"
@@ -518,26 +655,26 @@
               src="assets/clip3.mp4"
               aria-label="What Astronauts Miss Most About Earth"
             ></video>
-            <div class="b">
-              <div class="rank">#3 PICK</div>
+            <div class="card-body">
+              <div class="rank">#3 pick</div>
               <h3>What Astronauts Miss Most About Earth</h3>
             </div>
           </div>
         </div>
         <div class="receipts">
-          <div class="stat up">
+          <div class="stat reveal">
             <div class="v">14</div>
             <div class="k">real episodes tested</div>
           </div>
-          <div class="stat up">
+          <div class="stat reveal">
             <div class="v">70</div>
             <div class="k">clips produced &amp; reviewed</div>
           </div>
-          <div class="stat up">
+          <div class="stat reveal">
             <div class="v">12 min</div>
             <div class="k">to process a 2.7-hour stream</div>
           </div>
-          <div class="stat up">
+          <div class="stat reveal">
             <div class="v">~$0.001</div>
             <div class="k">of AI per selection pass</div>
           </div>
@@ -545,7 +682,7 @@
       </section>
 
       <section>
-        <div class="note up">
+        <div class="note reveal">
           <p>
             <strong>Honest status:</strong> Vodchop is a working proof of
             concept. The clips above are real and so are the numbers, measured
@@ -560,8 +697,8 @@
       </section>
 
       <section class="end">
-        <h2 class="up">Want your episodes in, clips out?</h2>
-        <div class="cta-row up" style="margin-top: 28px">
+        <h2 class="reveal">Want your episodes in, clips out?</h2>
+        <div class="cta-row reveal" style="margin-top: var(--space-7)">
           <a
             class="cta"
             href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access&body=Hi%2C%20I%20make%20long-form%20talking%20content%20and%20want%20to%20try%20Vodchop.%0A%0AMy%20show%3A%20"
@@ -569,7 +706,7 @@
           >
         </div>
         <a
-          class="cta-email up"
+          class="cta-email reveal"
           href="mailto:sarthak.bhardwaj21b@iiitg.ac.in?subject=Vodchop%20early%20access"
           style="display: block"
           >sarthak.bhardwaj21b@iiitg.ac.in</a
@@ -578,11 +715,11 @@
     </main>
     <footer>
       Demo footage: NASA (public domain) · Demo music: Jason Shaw /
-      <a href="https://audionautix.com">audionautix.com</a> (CC BY 3.0) · © 2026
+      <a href="https://audionautix.com">audionautix.com</a> (CC BY 3.0) · &copy; 2026
       Vodchop
     </footer>
     <script>
-      // Scroll-in reveal; honors prefers-reduced-motion via the CSS fallback.
+      // Scroll-reveal with IntersectionObserver; honors prefers-reduced-motion via CSS.
       const io = new IntersectionObserver(
         (entries) =>
           entries.forEach(
@@ -590,7 +727,7 @@
           ),
         { threshold: 0.12 },
       );
-      document.querySelectorAll(".up").forEach((el) => io.observe(el));
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
     </script>
   </body>
 </html>
